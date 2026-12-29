@@ -1,0 +1,17 @@
+{
+ "name": "seq4_t3former",
+ "group": "P4_SEQ",
+ "stage": "S-train",
+ "verdict": "pass",
+ "reason": "converged, better than repeating the last scan",
+ "metric": "val IoU of occupied cells, 0.5-2 s ahead",
+ "value": 0.432,
+ "chance": 0.3949,
+ "first10_loss": 0.83462,
+ "last10_loss": 0.25601,
+ "gpu_h": 0.908,
+ "gpu": "1",
+ "seed": 777,
+ "date": "2026-12-29 21:16",
+ "notes": "T3Former (Xu et al. 2025): compact triplane representation, multi-scale temporal transformer that predicts the change of the triplanes step by step; per step [0.539, 0.449, 0.392, 0.349], reference [0.46, 0.401, 0.37, 0.349]; last scan moved with the ego motion 0.4406 (information); 976 train / 484 val windows, 12000 steps, batch 16; peak VRAM 12.3 GiB; seed 777"
+}
