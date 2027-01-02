@@ -31,6 +31,7 @@ NOTES = {
              "is used in the test",
 }
 OCC = ("occworld", "dome", "dfit_occworld", "t3former")
+AE_FIRST = ("occworld", "dome")                                                     # an autoencoder is trained in the first third (occ4d.py adds more)
 T = 4
 
 
@@ -305,7 +306,7 @@ def main():
             else:
                 x = torch.stack([x.float() / 252, (x > 0).float()], 2)
             return x, ego[i]
-        ae_steps = a.steps // 3 if m in ("occworld", "dome") else 0
+        ae_steps = a.steps // 3 if m in AE_FIRST else 0
         net = (OccNet if occ else RangeNet)(m).to(dev)
 
         def train(params, loss_fn, n, lr, key, base):
@@ -332,10 +333,13 @@ def main():
                 h = net.ae.e(x)
                 q, c = net.ae.quant(h)[:2] if net.ae.vq else (h, 1e-3 * (h ** 2).mean())
                 return occ_loss(net.ae.d(q), x) + 0.25 * c
-            train(list(net.ae.parameters()), rec, ae_steps, 1e-3, "loss_ae", 0)
+            train(list(net.ae.parameters()), getattr(net, "rec", rec), ae_steps, 1e-3, "loss_ae", 0)
             net.ae.eval().requires_grad_(False)
             with torch.no_grad():
-                net.std.fill_(net.ae.e(get(tr[:: max(1, len(tr) // 32)][:32])[0].flatten(0, 1)).float().std().item())
+                if hasattr(net, "after"):
+                    net.after(get(tr[:: max(1, len(tr) // 32)][:32])[0])
+                else:
+                    net.std.fill_(net.ae.e(get(tr[:: max(1, len(tr) // 32)][:32])[0].flatten(0, 1)).float().std().item())
 
         def range_loss(x, e):
             o, kl = net(x[:, :T], x[:, T:])
